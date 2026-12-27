@@ -1,6 +1,27 @@
 # Reelbox user guide
 
-## First run
+## Docker configuration
+
+For the combined local stack, follow the [one-command setup](README.md#start-reelbox-and-storage-with-docker). Use Docker Compose v2 with BuildKit and an internet connection for the first build. The stack runs Reelbox, a storage coordinator, three storage nodes and PostgreSQL. No local Node.js, Go, FFmpeg or second checkout is required.
+
+From the Reelbox directory, run `docker compose ps` to inspect status or `docker compose logs -f reelbox coordinator` for upload and conversion errors. The app runs as an unprivileged user. Allow temporary disk space for conversion. The recovery volume holds recordings saved after a failed live conversion.
+
+Optional settings go in an ignored `.env` alongside `compose.yaml`. Reapply with `docker compose up --build -d --wait`.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| REELBOX_PORT | 3000 | Local web app and container port |
+| BLOB_PORT | 8080 | Local storage dashboard port |
+| BLOB_BUCKET | reelbox | Bucket created on first use |
+| POSTGRES_PASSWORD | blob-demo | URL-safe local database password, set before creating volumes |
+
+For example, set `BLOB_PORT=8081` if another service uses port 8080. The dashboard then opens at http://127.0.0.1:8081/. Inside Docker, Reelbox still contacts `http://coordinator:8080`. Do not set the internal address to localhost.
+
+**Existing libraries.** This stack creates its own volumes. Changing the port does not import files from another stack. To reuse an existing standalone storage deployment, [run Reelbox directly with Node.js](#connect-simple-blob-storage). For HTTPS broadcasting from a phone, use the [phone setup](#broadcast-from-a-phone). The default Compose stack is for localhost.
+
+**Stopping and updating.** Run `docker compose down` to stop and retain data. Avoid `docker compose down -v` unless you intend to delete the library and recovery files. After pulling changes, run the original startup command again. When updating the pinned storage commit, update the Git build context and both matching image tags together.
+
+## First run without Docker
 
 Install Git, Node.js 22 or 24 and npm. Use a modern browser with camera and microphone access. Chrome is required for the automated browser tests. Allow space for the source video, a temporary conversion and the saved copies.
 

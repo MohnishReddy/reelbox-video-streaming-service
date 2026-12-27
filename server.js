@@ -16,6 +16,7 @@ const port = Number(
 const wifi = live || process.argv.includes("--wifi");
 const network = wifi ? require("./network")() : null;
 const address = network?.address || "127.0.0.1";
+const bind = !wifi && process.env.REELBOX_CONTAINER === "1" ? "0.0.0.0" : address;
 const hosts = wifi
   ? [address + ":" + port]
   : ["localhost:" + port, address + ":" + port];
@@ -275,7 +276,7 @@ server.on("request", async (req, res) => {
   }
 });
 server.requestTimeout = 0;
-server.listen(port, address, () =>
+server.listen(port, bind, () =>
   console.log(
     (disk ? "Disk" : "Blob") +
       " storage | Reelbox on " +

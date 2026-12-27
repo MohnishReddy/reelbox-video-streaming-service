@@ -1,0 +1,24 @@
+name: Compose integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - name: Upload, download and seek
+        run: |
+          docker compose exec -T reelbox ffmpeg -v error -f lavfi -i testsrc2=size=320x240:rate=15 -t 2 -c:v mpeg4 -f avi pipe:1 > /tmp/source.avi
+          url=http://127.0.0.1:3000
+          id=$(curl -fsS -H 'Content-Type: video/x-msvideo' --data-binary @/tmp/source.avi "$url/videos?title=Test" | jq -er .id)
+          curl -fsS "$url/$id/original" | cmp /tmp/source.avi -
+          test "$(curl -fsS -r 10-99 -o /tmp/range -w '%{http_code}' "$url/$id/play.mp4")" = 206
+          test "$(wc -c < /tmp/range)" = 90
+          curl -fsS http://127.0.0.1:8080/reelbox | jq -e 'length == 4'
+      - if: failure()
+        run: docker compose logs --tail 60
+      - if: always()
+        run: docker compose down -v

@@ -1,0 +1,82 @@
+x-node: &node
+  image: reelbox-storage:1bf6424
+  pull_policy: never
+  environment:
+    ROLE: node
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: blobs
+      POSTGRES_USER: blobs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-blob-demo}
+    volumes:
+      - metadata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blobs -d blobs"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  node1:
+    <<: *node
+    volumes: ["disk1:/data"]
+  node2:
+    <<: *node
+    volumes: ["disk2:/data"]
+  node3:
+    <<: *node
+    volumes: ["disk3:/data"]
+
+  coordinator:
+    image: reelbox-storage:1bf6424
+    build:
+      context: "https://github.com/MohnishReddy/simple-blob-storage.git#1bf642474403a9da0e3d281ee5df14752c8dcefa"
+    ports:
+      - "127.0.0.1:${BLOB_PORT:-8080}:8080"
+    environment:
+      DATABASE_URL: postgres://blobs:${POSTGRES_PASSWORD:-blob-demo}@postgres:5432/blobs?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+      node1:
+        condition: service_started
+      node2:
+        condition: service_started
+      node3:
+        condition: service_started
+    restart: unless-stopped
+
+  reelbox:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${REELBOX_PORT:-3000}:${REELBOX_PORT:-3000}"
+    environment:
+      PORT: ${REELBOX_PORT:-3000}
+      BLOB_BASE_URL: http://coordinator:8080
+      BLOB_BUCKET: ${BLOB_BUCKET:-reelbox}
+    volumes:
+      - recovery:/app/recovery
+    depends_on:
+      - coordinator
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "Promise.all(['http://127.0.0.1:'+process.env.PORT+'/config',process.env.BLOB_BASE_URL+'/healthz'].map(async url=>{if(!(await fetch(url)).ok) process.exit(1)})).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  metadata:
+  disk1:
+  disk2:
+  disk3:
+  recovery:

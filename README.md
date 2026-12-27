@@ -4,7 +4,21 @@ Record a clip, upload an existing video, or broadcast from your phone to browser
 
 **[Setup and user guide](GUIDE.md)** · [Phone broadcasting](GUIDE.md#broadcast-from-a-phone) · [Storage API](GUIDE.md#connect-simple-blob-storage) · [Troubleshooting](GUIDE.md#troubleshooting)
 
-## Try it on one computer
+## Start Reelbox and storage with Docker
+
+Install Git and Docker with Compose v2 and Linux containers. You only need this checkout. Docker builds Reelbox with Node.js and FFmpeg and fetches a pinned [Simple Blob Storage](https://github.com/MohnishReddy/simple-blob-storage) commit.
+
+~~~sh
+git clone https://github.com/MohnishReddy/reelbox-video-streaming-service.git
+cd reelbox-video-streaming-service
+docker compose up --build -d --wait
+~~~
+
+Open [Reelbox](http://127.0.0.1:3000/), upload a clip and seek through it. Refresh the [storage dashboard](http://127.0.0.1:8080/) to inspect its chunks in the `reelbox` bucket. Stop the stack with `docker compose down`. The library persists in named volumes.
+
+Both ports are local to your computer. PostgreSQL and the storage nodes stay internal. If port 8080 is busy or you already have videos in another stack, see [Docker configuration](GUIDE.md#docker-configuration) before starting.
+
+## Try the local disk demo without Docker
 
 Use Node.js 22 or 24 with npm, Git and a modern browser. Installation downloads an FFmpeg binary.
 
@@ -19,7 +33,7 @@ Open [Reelbox on localhost](http://127.0.0.1:3000/). Choose **Upload video**, se
 
 > **Use trusted devices and media only.** Reelbox has no accounts, viewer permissions or upload quotas. Anyone who can reach the app can watch broadcasts, download videos and upload files. Keep it off the public internet.
 
-## Use replicated storage
+## Connect the Node.js app to existing storage
 
 Start [Simple Blob Storage](https://github.com/MohnishReddy/simple-blob-storage#quick-start) with Docker, then run `npm start` in this checkout after `npm ci`. Reelbox automatically creates the `reelbox` bucket. Upload a clip and inspect its original, replay, cover and metadata in the [storage dashboard](http://127.0.0.1:8080/).
 
