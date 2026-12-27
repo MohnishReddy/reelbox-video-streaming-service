@@ -19,6 +19,12 @@ Open [Reelbox on localhost](http://127.0.0.1:3000/). Choose **Upload video**, se
 
 > **Use trusted devices and media only.** Reelbox has no accounts, viewer permissions or upload quotas. Anyone who can reach the app can watch broadcasts, download videos and upload files. Keep it off the public internet.
 
+## Use replicated storage
+
+Start [Simple Blob Storage](https://github.com/MohnishReddy/simple-blob-storage#quick-start) with Docker, then run `npm start` in this checkout after `npm ci`. Reelbox automatically creates the `reelbox` bucket. Upload a clip and inspect its original, replay, cover and metadata in the [storage dashboard](http://127.0.0.1:8080/).
+
+See [both projects together](GUIDE.md#connect-simple-blob-storage) for the exact commands and [the storage API guide](https://github.com/MohnishReddy/simple-blob-storage/blob/main/SERVICE_INTEGRATION.md) for upload and range request examples.
+
 ## How it works
 
 ~~~mermaid

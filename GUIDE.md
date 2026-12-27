@@ -67,6 +67,19 @@ For later starts, set LAN_IP in the new terminal and repeat only the server comm
 
 ## Connect Simple Blob Storage
 
+Use [Simple Blob Storage](https://github.com/MohnishReddy/simple-blob-storage) for replicated uploads and seekable replays. From the parent folder of your Reelbox checkout, run these commands with Docker Compose v2 and Linux containers.
+
+~~~sh
+git clone https://github.com/MohnishReddy/simple-blob-storage.git
+cd simple-blob-storage
+docker compose build coordinator
+docker compose up -d --wait
+~~~
+
+In the Reelbox checkout, run `npm ci` once and `npm start` to use the coordinator. Open [Reelbox](http://127.0.0.1:3000/), upload a short video and seek through it. Refresh the [storage dashboard](http://127.0.0.1:8080/) to inspect the `reelbox` bucket. For an automated check, run `npm test` with Chrome installed and storage running.
+
+The default coordinator is accessible only on the host. Phones connect to Reelbox, so storage and PostgreSQL can stay private. Stop Reelbox with Ctrl+C, then run `docker compose down` in the storage checkout. Keep the volumes to retain the library.
+
 The coordinator is a separate service. This repository runs independently in disk mode. To use blob mode you need a running coordinator implementing the following HTTP contract. A generic S3 endpoint is incompatible.
 
 | Request | Expected result |
