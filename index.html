@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reelbox · Video library</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script defer src="/icons.js"></script>
+  <script defer src="/app.js"></script>
+  <header>
+    <div class="wrap row">
+      <strong><span class="logo">▶</span> Reelbox</strong
+      ><span id="status">Connecting</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Video studio</h1>
+    <p>Record, upload, and watch your videos in one place.</p>
+    <section class="actions">
+      <button id="record">
+        <svg class="art" viewBox="0 0 260 220" aria-hidden="true">
+          <g
+            transform="rotate(-12 137 110)"
+            stroke="#722e21"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          >
+            <path
+              fill="#ff815c"
+              d="M149 103l70-30q8-3 8 6v72q0 9-8 5l-70-31Z"
+            />
+            <path fill="#bd482f" d="M160 100l41-18v66l-41-18Z" />
+            <rect
+              x="47"
+              y="64"
+              width="131"
+              height="103"
+              rx="22"
+              fill="#db5034"
+            />
+            <rect
+              x="39"
+              y="55"
+              width="131"
+              height="103"
+              rx="22"
+              fill="#ff815c"
+            />
+            <path
+              d="M50 82q0-16 17-16h58"
+              stroke="#ffc5a8"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <circle cx="106" cy="108" r="26" fill="#fff3db" />
+            <circle cx="106" cy="108" r="14" fill="#f45638" />
+            <path
+              d="M183 54l10-22m5 33 25-12M35 168l-14 10"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+        <b>Record video</b><span>Use your camera and mic</span
+        ><em><i data-lucide="video"></i>Open camera</em>
+      </button>
+      <button id="upload">
+        <svg class="art" viewBox="0 0 260 220" aria-hidden="true">
+          <g
+            transform="rotate(10 130 110)"
+            stroke="#203d75"
+            stroke-width="3.5"
+            stroke-linejoin="round"
+          >
+            <path
+              fill="#5985dc"
+              d="M47 141l26-59q3-7 10-7h99q8 0 11 7l26 59v29H47Z"
+            />
+            <rect
+              x="78"
+              y="58"
+              width="111"
+              height="88"
+              rx="11"
+              fill="#97c6ff"
+              transform="rotate(9 133 100)"
+            />
+            <rect
+              x="74"
+              y="47"
+              width="111"
+              height="99"
+              rx="11"
+              fill="#fffef5"
+              transform="rotate(-6 130 100)"
+            />
+            <path fill="#709ffb" d="M120 117V87h-18l28-29 28 29h-18v30Z" />
+            <path
+              fill="#5077d0"
+              d="M47 145h172v27q0 14-14 14H61q-14 0-14-14Z"
+            />
+            <path
+              fill="#87b5ff"
+              d="M47 139h53l10 14h46l10-14h53v24q0 14-14 14H61q-14 0-14-14Z"
+            />
+            <path
+              d="M56 67L35 52m25-2-9-23m148 5 14-14"
+              stroke-linecap="round"
+            />
+          </g>
+        </svg>
+        <b>Upload video</b><span>Drop a file here or browse</span
+        ><em><i data-lucide="upload"></i>Choose file</em>
+      </button>
+    </section>
+    <section id="broadcast">
+      <div>
+        <b id="headline">Live studio</b>
+        <p id="audience">Broadcast to people on your Wi-Fi</p>
+      </div>
+      <a id="launch" href="#broadcast">Go live / Watch</a>
+    </section>
+    <dialog id="stage">
+      <div class="row">
+        <h2 id="caption">Live preview</h2>
+        <button id="exitLive">Close</button>
+      </div>
+      <video playsinline muted autoplay></video>
+      <input id="topic" placeholder="Broadcast title" maxlength="120" />
+      <div id="controls">
+        <button id="mic">Mute</button><button id="flip">Flip camera</button>
+        <button id="share" hidden>Copy link</button
+        ><button id="air">Go live</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </dialog>
+    <script defer src="/studio.js"></script>
+
+    <input
+      hidden
+      type="file"
+      id="file"
+      accept="video/*,.mkv,.avi,.mov,.ts,.flv,.wmv"
+    />
+    <div id="notice" role="status" hidden></div>
+    <div class="row toolbar">
+      <h2>My videos <small id="count">0</small></h2>
+      <label
+        ><i data-lucide="search"></i
+        ><input
+          id="search"
+          type="search"
+          placeholder="Search videos"
+          aria-label="Search videos"
+      /></label>
+      <select id="sort" aria-label="Sort videos">
+        <option>Newest first</option>
+        <option>Oldest first</option>
+        <option>Title A–Z</option>
+      </select>
+      <button class="square" id="refresh" aria-label="Refresh library">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+    </div>
+    <section id="library"></section>
+
+    <div id="empty">
+      <div><i data-lucide="film"></i></div>
+      <b id="message">Loading videos…</b>
+      <p id="hint"></p>
+    </div>
+  </main>
+  <dialog>
+    <div class="row">
+      <h2 id="title"></h2>
+      <button id="close" class="square" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <video playsinline autoplay></video>
+    <div id="camera">
+      <input
+        id="name"
+        maxlength="150"
+        placeholder="Recording title"
+        aria-label="Recording title"
+      /><button id="toggle">Start recording</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <a id="download">Download original</a>
+  </dialog>
+</html>

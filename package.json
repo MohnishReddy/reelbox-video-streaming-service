@@ -1,0 +1,33 @@
+{
+  "name": "reelbox",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node smoke.js",
+    "live": "node server.js --live",
+    "demo": "node server.js --disk",
+    "wifi": "node server.js --wifi",
+    "cert": "node cert.js",
+    "test:disk": "node smoke.js --disk",
+    "test:live": "node live-test.js",
+    "format": "prettier --write \"*.js\" \"*.css\" \"*.html\" package.json"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "lucide": "^0.468.0",
+    "node-forge": "^1.4.5",
+    "send": "^1.2.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.44.1",
+    "prettier": "^3.10.3"
+  },
+  "description": "Record, upload and broadcast video on a trusted local network with automatic replays.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MohnishReddy/reelbox-video-streaming-service.git"
+  },
+  "license": "UNLICENSED"
+}
